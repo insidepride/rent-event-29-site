@@ -292,14 +292,14 @@
 function initStaticCatalog() {
   var catalogs = Array.from(document.querySelectorAll('.js-catalog'));
   var needsBinding = catalogs.some(function (catalog) {
-    var input = catalog.querySelector('input[type="text"]');
+    var input = Array.from(catalog.querySelectorAll('input')).find(function (node) { return node.type === 'text'; });
     return input && !input._staticCatalogFilter;
   });
   if (!needsBinding && document.querySelector('.github-catalog-dialog')) return;
   catalogs.forEach(function (catalog) {
     catalog.querySelectorAll('.github-catalog-empty').forEach(function (node) { node.remove(); });
     var wrapper = catalog.querySelector('.js-catalog__goods-wrapper');
-    var input = catalog.querySelector('input[type="text"]');
+    var input = Array.from(catalog.querySelectorAll('input')).find(function (node) { return node.type === 'text'; });
     var clear = catalog.querySelector('.js-query-clear');
     if (!wrapper || !input) return;
     function cleanControl(node) {
