@@ -40,7 +40,9 @@ function initStaticCatalog() {
     empty.className = 'github-catalog-empty';
     empty.textContent = 'По вашему запросу ничего не найдено.';
     wrapper.after(empty);
-    function items() { return Array.from(wrapper.querySelectorAll('.js-catalog__item')); }
+    // Some products exported by the retired API are restored next to the
+    // original wrapper. Treat every card in the category as one collection.
+    function items() { return Array.from(catalog.querySelectorAll('.js-catalog__item')); }
     function filter() {
       var query = input.value.trim().toLocaleLowerCase('ru');
       var shown = 0;
