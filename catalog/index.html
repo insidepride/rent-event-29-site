@@ -55,7 +55,7 @@ function initStaticCatalog() {
       if (clear) clear.style.display = query ? '' : 'none';
       empty.style.display = shown ? 'none' : 'block';
     }
-    input.addEventListener('input', filter, true);
+    input.addEventListener('input', function (event) { event.stopImmediatePropagation(); filter(); }, true);
     if (clear) clear.addEventListener('click', function (event) { event.preventDefault(); event.stopImmediatePropagation(); input.value = ''; filter(); input.focus(); }, true);
     function sortBy(kind, control) {
       var direction = control.dataset.staticDirection === 'asc' ? 'desc' : 'asc';
