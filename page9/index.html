@@ -301,6 +301,14 @@ function initStaticCatalog() {
     var input = catalog.querySelector('input');
     var clear = catalog.querySelector('.js-query-clear');
     if (!wrapper || !input) return;
+    function cleanControl(node) {
+      if (!node) return null;
+      var clone = node.cloneNode(true);
+      node.replaceWith(clone);
+      return clone;
+    }
+    input = cleanControl(input);
+    clear = cleanControl(clear);
     var empty = document.createElement('div');
     empty.className = 'github-catalog-empty';
     empty.textContent = 'По вашему запросу ничего не найдено.';
@@ -337,8 +345,8 @@ function initStaticCatalog() {
       }).forEach(function (item) { wrapper.appendChild(item); });
       filter();
     }
-    var priceSort = catalog.querySelector('.js-sort-price');
-    var titleSort = catalog.querySelector('.js-sort-title');
+    var priceSort = cleanControl(catalog.querySelector('.js-sort-price'));
+    var titleSort = cleanControl(catalog.querySelector('.js-sort-title'));
     if (priceSort) priceSort.addEventListener('click', function (event) { event.preventDefault(); event.stopImmediatePropagation(); sortBy('price', priceSort); }, true);
     if (titleSort) titleSort.addEventListener('click', function (event) { event.preventDefault(); event.stopImmediatePropagation(); sortBy('title', titleSort); }, true);
   });
@@ -351,7 +359,9 @@ function initStaticCatalog() {
   dialog.querySelector('.github-catalog-dialog__close').addEventListener('click', closeDialog);
   dialog.addEventListener('click', function (event) { if (event.target === dialog) closeDialog(); });
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeDialog(); });
-  document.querySelectorAll('.js-catalog__button').forEach(function (button) {
+  document.querySelectorAll('.js-catalog__button').forEach(function (legacyButton) {
+    var button = legacyButton.cloneNode(true);
+    legacyButton.replaceWith(button);
     button.addEventListener('click', function (event) {
       event.preventDefault();
       event.stopImmediatePropagation();
