@@ -23,6 +23,7 @@
 </script><section data-type="footer" class="s-footer"><a href="https://www.tbank.ru/business/website-builder?utm_source=sites.footer&utm_medium=ref&utm_campaign=sites.main" class="s-footer__link"><div>Конструктор сайтов&#160;от&#160;</div><img class="s-footer__logo_v2" alt="Т-Банк" src="/rent-event-29-site/assets/660c827d-ce04-4b4c-80d1-1d6200e5d4c5.selcdn.net/tb/0.1.938/images/logos/T-BANK_logo_white.svg"></a></section><script>
 function initStaticCatalog() {
   document.querySelectorAll('.js-catalog').forEach(function (catalog) {
+    catalog.querySelectorAll('.github-catalog-empty').forEach(function (node) { node.remove(); });
     var wrapper = catalog.querySelector('.js-catalog__goods-wrapper');
     var input = catalog.querySelector('input');
     var clear = catalog.querySelector('.js-query-clear');
@@ -77,6 +78,7 @@ function initStaticCatalog() {
     if (titleSort) titleSort._staticCatalogAction = function () { sortBy('title', titleSort); };
   });
 
+  document.querySelectorAll('.github-catalog-dialog').forEach(function (node) { node.remove(); });
   var dialog = document.createElement('div');
   dialog.className = 'github-catalog-dialog';
   dialog.innerHTML = '<div class="github-catalog-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="github-catalog-title"><button class="github-catalog-dialog__close" type="button" aria-label="Закрыть">×</button><h3 id="github-catalog-title">Забронировать оборудование</h3><p data-product></p><div class="github-catalog-dialog__actions"><a href="tel:+79931939300">Позвонить</a><a href="https://vk.com/rentevent29" target="_blank" rel="noopener">Написать ВКонтакте</a></div></div>';
@@ -112,7 +114,14 @@ document.addEventListener('click', function (event) {
   event.stopImmediatePropagation();
   control._staticCatalogAction();
 }, true);
-document.addEventListener('DOMContentLoaded', initStaticCatalog, { once: true });
+function scheduleStaticCatalog() {
+  initStaticCatalog();
+  setTimeout(initStaticCatalog, 400);
+  setTimeout(initStaticCatalog, 1200);
+  setTimeout(initStaticCatalog, 3000);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleStaticCatalog, { once: true });
+else scheduleStaticCatalog();
 document.addEventListener('submit', function (event) {
   event.preventDefault();
   event.stopImmediatePropagation();
