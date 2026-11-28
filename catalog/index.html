@@ -63,8 +63,8 @@ function initStaticCatalog() {
       if (clear) clear.style.display = query ? '' : 'none';
       empty.style.display = shown ? 'none' : 'block';
     }
-    input.addEventListener('input', function (event) { event.stopImmediatePropagation(); filter(); }, true);
-    if (clear) clear.addEventListener('click', function (event) { event.preventDefault(); event.stopImmediatePropagation(); input.value = ''; filter(); input.focus(); }, true);
+    input._staticCatalogFilter = filter;
+    if (clear) clear._staticCatalogAction = function () { input.value = ''; filter(); input.focus(); };
     function sortBy(kind, control) {
       var direction = control.dataset.staticDirection === 'asc' ? 'desc' : 'asc';
       catalog.querySelectorAll('.js-sort-price,.js-sort-title').forEach(function (node) { if (node !== control) delete node.dataset.staticDirection; });
@@ -85,8 +85,8 @@ function initStaticCatalog() {
     }
     var priceSort = cleanControl(catalog.querySelector('.js-sort-price'));
     var titleSort = cleanControl(catalog.querySelector('.js-sort-title'));
-    if (priceSort) priceSort.addEventListener('click', function (event) { event.preventDefault(); event.stopImmediatePropagation(); sortBy('price', priceSort); }, true);
-    if (titleSort) titleSort.addEventListener('click', function (event) { event.preventDefault(); event.stopImmediatePropagation(); sortBy('title', titleSort); }, true);
+    if (priceSort) priceSort._staticCatalogAction = function () { sortBy('price', priceSort); };
+    if (titleSort) titleSort._staticCatalogAction = function () { sortBy('title', titleSort); };
   });
 
   var dialog = document.createElement('div');
@@ -100,16 +100,30 @@ function initStaticCatalog() {
   document.querySelectorAll('.js-catalog__button').forEach(function (legacyButton) {
     var button = legacyButton.cloneNode(true);
     legacyButton.replaceWith(button);
-    button.addEventListener('click', function (event) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
+    button._staticCatalogAction = function () {
       var title = button.closest('.js-catalog__item')?.querySelector('h5')?.textContent.trim() || 'Выбранное оборудование';
       dialog.querySelector('[data-product]').textContent = title + '. Свяжитесь с Rent Event 29 удобным способом — уточним дату и наличие.';
       dialog.setAttribute('data-open', 'true');
       dialog.querySelector('.github-catalog-dialog__close').focus();
-    }, true);
+    };
   });
 }
+// Register above the legacy runtime's delegated listeners.  Stopping the
+// events here prevents the old API-backed catalog from overwriting the static
+// search/sort results after our code has handled them.
+document.addEventListener('input', function (event) {
+  var input = event.target.closest?.('.js-catalog input');
+  if (!input || !input._staticCatalogFilter) return;
+  event.stopImmediatePropagation();
+  input._staticCatalogFilter();
+}, true);
+document.addEventListener('click', function (event) {
+  var control = event.target.closest?.('.js-query-clear,.js-sort-price,.js-sort-title,.js-catalog__button');
+  if (!control || !control._staticCatalogAction) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  control._staticCatalogAction();
+}, true);
 document.addEventListener('DOMContentLoaded', initStaticCatalog, { once: true });
 document.addEventListener('submit', function (event) {
   event.preventDefault();
