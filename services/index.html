@@ -22,10 +22,16 @@
     !function(){var e=window,o=e.tbConfig,t=document,n="chrome"in e,r="InstallTrigger"in e;function s(e,n){var r=t.createElement("script");r.src=o.staticPath+"/js/"+e,o.isModern&&(r.type="module",r.src=r.src.replace(".js",".modern.js")),r.defer=!0,r.onerror=function(){n<2&&setTimeout(s,400,e,n+1)},t.head.appendChild(r)}o.enableLazyLoading&&s("lazy-load.js",0),!Element.prototype.attachShadow&&s("lit-polyfill-support.js",0),s("webcomponents-loader.js",0),!n&&!r&&s("smoothscroll.js",0),t.addEventListener("DOMContentLoaded",(function(){s("front.js",0)}))}();
 </script><section data-type="footer" class="s-footer"><a href="https://www.tbank.ru/business/website-builder?utm_source=sites.footer&utm_medium=ref&utm_campaign=sites.main" class="s-footer__link"><div>Конструктор сайтов&#160;от&#160;</div><img class="s-footer__logo_v2" alt="Т-Банк" src="/rent-event-29-site/assets/660c827d-ce04-4b4c-80d1-1d6200e5d4c5.selcdn.net/tb/0.1.940/images/logos/T-BANK_logo_white.svg"></a></section><script>
 function initStaticCatalog() {
-  document.querySelectorAll('.js-catalog').forEach(function (catalog) {
+  var catalogs = Array.from(document.querySelectorAll('.js-catalog'));
+  var needsBinding = catalogs.some(function (catalog) {
+    var input = catalog.querySelector('input[type="text"]');
+    return input && !input._staticCatalogFilter;
+  });
+  if (!needsBinding && document.querySelector('.github-catalog-dialog')) return;
+  catalogs.forEach(function (catalog) {
     catalog.querySelectorAll('.github-catalog-empty').forEach(function (node) { node.remove(); });
     var wrapper = catalog.querySelector('.js-catalog__goods-wrapper');
-    var input = catalog.querySelector('input');
+    var input = catalog.querySelector('input[type="text"]');
     var clear = catalog.querySelector('.js-query-clear');
     if (!wrapper || !input) return;
     function cleanControl(node) {
@@ -122,6 +128,12 @@ function scheduleStaticCatalog() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleStaticCatalog, { once: true });
 else scheduleStaticCatalog();
+var staticCatalogObserverTimer;
+var staticCatalogObserver = new MutationObserver(function () {
+  clearTimeout(staticCatalogObserverTimer);
+  staticCatalogObserverTimer = setTimeout(initStaticCatalog, 80);
+});
+staticCatalogObserver.observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener('submit', function (event) {
   event.preventDefault();
   event.stopImmediatePropagation();
