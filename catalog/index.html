@@ -156,7 +156,13 @@ document.addEventListener('submit', function (event) {
   if (old) old.remove();
   const notice = document.createElement('div');
   notice.setAttribute('data-github-preview-notice', 'true');
-  notice.textContent = 'Это тестовая копия сайта. Заявка не отправлена.';
+  const fields = Array.from(new FormData(form).entries())
+    .filter(function (entry) { return entry[0] !== 'hash' && String(entry[1]).trim(); })
+    .map(function (entry) { return entry[0] + ': ' + String(entry[1]).trim(); });
+  const message = 'Новая заявка с rentevent29.ru\n\n' + fields.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(message).catch(function () {});
+  notice.innerHTML = 'Данные заявки скопированы. Открываем сообщения Rent Event 29 — вставьте текст и нажмите «Отправить». <a href="https://vk.me/rentevent29" target="_blank" rel="noopener" style="color:#ffb266;text-decoration:underline">Открыть ВКонтакте</a>';
+  window.open('https://vk.me/rentevent29', '_blank', 'noopener');
   notice.style.cssText = 'margin-top:16px;padding:14px 16px;border:1px solid #ff8c00;border-radius:10px;background:#21170d;color:#fff;font:700 14px Arial,sans-serif;';
   (form.querySelector('.s-form-type-1__submit') || form).appendChild(notice);
 }, true);
